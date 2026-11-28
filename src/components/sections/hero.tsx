@@ -542,6 +542,7 @@ function AppChip({ project }: { project: Project }) {
           >
             <img
               {...(dark ? shot.dark : (shot.light ?? shot.dark))}
+              sizes={project.kind === "mobile" ? "112px" : "256px"}
               alt=""
               className="block w-full rounded-xl"
             />

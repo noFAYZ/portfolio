@@ -47,9 +47,10 @@ export function PostCard({ post }: { post: Post }) {
       )}
     >
       <span className="bg-muted relative grid aspect-[16/10] w-28 shrink-0 place-items-center overflow-hidden rounded-xl shadow-sm transition-transform duration-500 ease-out group-hover:scale-[1.03] group-hover:-rotate-2 sm:w-40">
-        {post.image ? (
+        {post.cover ? (
           <img
-            src={post.image}
+            {...post.cover}
+            sizes="(min-width: 640px) 160px, 112px"
             alt=""
             loading="lazy"
             decoding="async"

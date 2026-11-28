@@ -7,7 +7,15 @@ import { pathToFileURL } from "node:url"
 
 const entry = pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href
 const { render, pages, posts, profile, projects } = await import(entry)
-const template = fs.readFileSync("dist/index.html", "utf8")
+// The stylesheet goes inline: on a phone, fetching it is a round trip before
+// anything can paint.
+const template = fs
+  .readFileSync("dist/index.html", "utf8")
+  .replace(
+    /<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/,
+    (_, href) =>
+      `<style>${fs.readFileSync(path.join("dist", href), "utf8")}</style>`
+  )
 const abs = (src) => new URL(src, profile.url).href
 
 function write(file, text) {
@@ -48,7 +56,7 @@ for (const post of own) {
       ? b
       : "list" in b
         ? b.list.map((item) => `- ${item}`).join("\n")
-        : `![${b.caption ?? ""}](${abs(b.image)})`
+        : `![${b.caption ?? ""}](${abs(b.image.src)})`
   )
   write(
     `blog/${post.slug}.md`,

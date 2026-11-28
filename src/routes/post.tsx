@@ -9,6 +9,9 @@ import { SPRING_LAYOUT } from "@/lib/ease"
 import { FOCUS_RING, absolute, formatMonth, person, scrollToId } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
+// where a post's pictures sit: its column, broken out to 720px (md) and 800px (lg)
+const ARTICLE = "(min-width: 1024px) 800px, (min-width: 768px) 720px, 100vw"
+
 const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date))
 
 const slugify = (text: string) =>
@@ -188,10 +191,11 @@ export default function PostPage() {
           </div>
         </header>
 
-        {post.image && (
+        {post.cover && (
           <div className="mt-7 md:-mx-10 lg:-mx-20">
             <img
-              src={post.image}
+              {...post.cover}
+              sizes={ARTICLE}
               alt={post.title}
               fetchPriority="high"
               style={
@@ -319,7 +323,8 @@ export default function PostPage() {
                 return (
                   <figure key={i} className="my-8 md:-mx-10 lg:-mx-20">
                     <img
-                      src={block.image}
+                      {...block.image}
+                      sizes={ARTICLE}
                       alt={block.caption ?? ""}
                       loading="lazy"
                       decoding="async"

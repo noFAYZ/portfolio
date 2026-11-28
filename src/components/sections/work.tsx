@@ -86,7 +86,8 @@ function Archive() {
           {archive.slice(0, 3).map((project, i) => (
             <img
               key={project.title}
-              src={project.image}
+              {...project.image}
+              sizes="48px"
               alt=""
               loading="lazy"
               className={cn(
@@ -203,7 +204,8 @@ function Archive() {
               {archive.map((project) => (
                 <img
                   key={project.title}
-                  src={project.image}
+                  {...project.image}
+                  sizes="288px"
                   alt=""
                   decoding="async"
                   style={{ height: PREVIEW_H }}

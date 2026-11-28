@@ -180,6 +180,11 @@ function Stage({
   // eager, not lazy: the cards sit in the first screen and are its largest paint
   const props = (s: Shot) => ({
     ...(dark ? s.dark : (s.light ?? s.dark)),
+    // the front window runs to 116% of the stage; phones are about a third of it
+    sizes:
+      project.kind === "mobile"
+        ? "(min-width: 640px) 140px, 35vw"
+        : "(min-width: 640px) 500px, 100vw",
     alt: "",
     fetchPriority: priority ? ("high" as const) : undefined,
   })

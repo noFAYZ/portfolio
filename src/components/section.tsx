@@ -1,8 +1,9 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { motion } from "motion/react"
 import { ArrowRight } from "lucide-react"
 import { Link } from "react-router"
-import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { sections } from "@/lib/data"
+import { EASE_OUT } from "@/lib/ease"
 import { FOCUS_RING } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
@@ -33,12 +34,7 @@ export function Section({
       aria-labelledby={`${id}-title`}
       className="mt-20 scroll-mt-24 sm:mt-24"
     >
-      <ScrollReveal
-        y={12}
-        blur={6}
-        amount={0.15}
-        className={cn(wide && "md:-mx-10 lg:-mx-20")}
-      >
+      <Reveal className={cn(wide && "md:-mx-10 lg:-mx-20")}>
         <div className="border-border relative rounded-[28px] border px-3 pt-6 pb-3 sm:px-4 sm:pb-4">
           <Tab side="top">
             <h2 id={`${id}-title`} className="text-[13px] font-medium">
@@ -67,8 +63,60 @@ export function Section({
             </Tab>
           )}
         </div>
-      </ScrollReveal>
+      </Reveal>
     </section>
+  )
+}
+
+const SHOWN = { opacity: 1, y: 0, filter: "blur(0px)" }
+const HIDDEN = { opacity: 0, y: 12, filter: "blur(6px)" }
+
+/**
+ * Rises in as it scrolls into view — unless it's already on screen when the
+ * page loads. Pages arrive prerendered, so a section in the first screen
+ * paints with the HTML instead of waiting on JS to fade it in (on a phone the
+ * work cards are the largest paint, LCP). One below the fold is hidden once
+ * hydrated, out of sight, and revealed when 15% of it is in view.
+ */
+function Reveal({
+  className,
+  children,
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [hidden, setHidden] = useState(false)
+
+  useEffect(() => {
+    let first = true
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (first) {
+          first = false
+          if (entry.isIntersecting) observer.disconnect()
+          else setHidden(true)
+        } else if (entry.intersectionRatio >= 0.15) {
+          setHidden(false)
+          observer.disconnect()
+        }
+      },
+      { threshold: [0, 0.15] }
+    )
+    observer.observe(ref.current!)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={false}
+      animate={hidden ? HIDDEN : SHOWN}
+      transition={hidden ? { duration: 0 } : { duration: 0.6, ease: EASE_OUT }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   )
 }
 
