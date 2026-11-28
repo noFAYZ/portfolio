@@ -16,17 +16,13 @@ import ZunoHomeLightImage from "@/assets/blog/zuno-home-light.jpg"
 import ZunoQueueImage from "@/assets/blog/zuno-queue.jpg"
 import ZunoSettingsImage from "@/assets/blog/zuno-settings.jpg"
 import GarajHomeDark from "@/assets/work/garaj-hero-phone-dark.webp"
-import GarajHomeLight from "@/assets/work/garaj-hero-phone-light.webp"
-import GarajScheduleDark from "@/assets/work/garaj-phone-schedule-dark.webp"
-import GarajScheduleLight from "@/assets/work/garaj-phone-schedule-light.webp"
-import GarajStatsDark from "@/assets/work/garaj-phone-stats-dark.webp"
-import GarajStatsLight from "@/assets/work/garaj-phone-stats-light.webp"
-import ZunoLogo from "@/assets/logos/apps/zuno.png"
-import GarajLogo from "@/assets/logos/apps/garaj.png"
-import IconicLogo from "@/assets/logos/iconic.jpg"
-import IqeraLogo from "@/assets/logos/iqera.png"
-import FastLogo from "@/assets/logos/fast.png"
+import ZunoLogo from "@/assets/logos/apps/zuno.webp"
+import GarajLogo from "@/assets/logos/apps/garaj.webp"
+import IconicLogo from "@/assets/logos/iconic.webp"
+import IqeraLogo from "@/assets/logos/iqera.webp"
+import FastLogo from "@/assets/logos/fast.webp"
 import Portrait from "@/assets/profile/portrait.jpg"
+import Avatar from "@/assets/profile/avatar.webp"
 import Resume from "@/assets/profile/resume.pdf"
 
 export const profile = {
@@ -36,12 +32,18 @@ export const profile = {
   /** *word* renders as the serif italic accent; the hero's cycling platform pill ends it */
   headline: "Building fast, *well-crafted* apps for",
   timeZone: "Asia/Karachi",
-  /** the live site — canonical links and social cards are built on it */
-  url: "https://fayzan.xyz",
+  /** the live site — canonical links and social cards are built on it (fayzan.xyz redirects here) */
+  url: "https://www.fayzan.xyz",
+  /** the search-result and social-card summary of the site */
+  description:
+    "Faizan Asad is a full-stack software engineer in Islamabad building fast, well-crafted apps for desktop, mobile and the web.",
   email: "hello@fayzan.xyz",
   github: "https://github.com/noFAYZ",
   resume: Resume,
+  /** 600px — for social cards and structured data */
   portrait: Portrait,
+  /** 132px — for the small round photos on the page */
+  avatar: Avatar,
 }
 
 /** Home page sections, in order — drives the dock and the command palette. */
@@ -83,8 +85,23 @@ export type Project = {
 export const kinds = { desktop: "Desktop", mobile: "Mobile", web: "Web" }
 export type Kind = keyof typeof kinds
 
-/** A screenshot in each theme; light falls back to dark. */
-export type Shot = { dark: string; light?: string }
+/** A screenshot in each theme, as <img> props; light falls back to dark. */
+export type Shot = { dark: ShotImage; light?: ShotImage }
+export type ShotImage = { src: string; srcSet: string }
+
+// Card screenshots, cut to 1x and 2x of their slot on the card (shots/<name>-1x.webp,
+// -2x.webp) — the full-size originals are ~10x the bytes. Desktop windows are
+// 500px/1000px wide, phones 140px/280px.
+const shotFiles = import.meta.glob<string>("../assets/shots/*.webp", {
+  eager: true,
+  import: "default",
+})
+function shot(name: string): ShotImage {
+  const [src, src2x] = [1, 2].map(
+    (x) => shotFiles[`../assets/shots/${name}-${x}x.webp`]
+  )
+  return { src, srcSet: `${src} 1x, ${src2x} 2x` }
+}
 
 export const projects: Project[] = [
   {
@@ -102,8 +119,8 @@ export const projects: Project[] = [
     kind: "desktop",
     logo: ZunoLogo,
     shots: [
-      { dark: ZunoHomeDarkImage, light: ZunoHomeLightImage },
-      { dark: ZunoQueueImage },
+      { dark: shot("zuno-home-dark"), light: shot("zuno-home-light") },
+      { dark: shot("zuno-queue") },
     ],
   },
   {
@@ -117,9 +134,15 @@ export const projects: Project[] = [
     kind: "mobile",
     logo: GarajLogo,
     shots: [
-      { dark: GarajHomeDark, light: GarajHomeLight },
-      { dark: GarajScheduleDark, light: GarajScheduleLight },
-      { dark: GarajStatsDark, light: GarajStatsLight },
+      { dark: shot("garaj-phone-dark"), light: shot("garaj-phone-light") },
+      {
+        dark: shot("garaj-phone-schedule-dark"),
+        light: shot("garaj-phone-schedule-light"),
+      },
+      {
+        dark: shot("garaj-phone-stats-dark"),
+        light: shot("garaj-phone-stats-light"),
+      },
     ],
   },
   {
@@ -222,9 +245,7 @@ export const showcase = projects.filter((p) => p.shots?.length)
 
 /** A paragraph, a "## heading", a screenshot, or a bullet list. */
 export type Block =
-  | string
-  | { image: string; caption?: string }
-  | { list: string[] }
+  string | { image: string; caption?: string } | { list: string[] }
 
 export type Post = {
   slug: string

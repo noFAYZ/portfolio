@@ -5,11 +5,14 @@ import { CommandMenu } from "@/components/command-menu"
 import { Dock } from "@/components/dock"
 import { LocalTime } from "@/components/local-time"
 import { profile } from "@/lib/data"
+import { useHydrated } from "@/lib/ui"
 
 const year = new Date().getFullYear()
 
 export default function RootLayout() {
   const [commandOpen, setCommandOpen] = useState(false)
+  // the clock and the palette (it portals into <body>) only exist in a browser
+  const hydrated = useHydrated()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -21,12 +24,14 @@ export default function RootLayout() {
           <span>
             © {year} {profile.name}
           </span>
-          <LocalTime />
+          {hydrated && <LocalTime />}
         </footer>
       </div>
 
       <Dock onCommand={() => setCommandOpen(true)} />
-      <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
+      {hydrated && (
+        <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
+      )}
       <ScrollRestoration />
     </MotionConfig>
   )

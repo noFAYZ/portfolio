@@ -46,6 +46,14 @@ export function CommandMenu({
       icon: LayoutGrid,
       onSelect: () => navigate("/projects", { viewTransition: true }),
     },
+    {
+      id: "go-blog",
+      label: "Blog",
+      group: "Go to",
+      keywords: ["writing", "posts"],
+      icon: FileText,
+      onSelect: () => navigate("/blog", { viewTransition: true }),
+    },
     ...projects.flatMap((p) => {
       const url = p.liveUrl ?? p.repoUrl
       if (!url) return []

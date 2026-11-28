@@ -14,10 +14,8 @@ import { ActionSwapIcon } from "@/components/motion/action-swap"
 import { sections } from "@/lib/data"
 import { SPRING_PANEL } from "@/lib/ease"
 import { toggleTheme, useIsDark } from "@/lib/theme"
-import { FOCUS_RING, scrollToId } from "@/lib/ui"
+import { FOCUS_RING, scrollToId, useHydrated } from "@/lib/ui"
 import { cn } from "@/lib/utils"
-
-const mod = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl "
 
 /**
  * The section being read: the last one whose top has crossed 40% down the
@@ -82,8 +80,16 @@ export function Dock({ onCommand }: { onCommand: () => void }) {
   const { pathname } = useLocation()
   const home = pathname === "/"
   const section = useActiveSection(home)
-  const active = pathname === "/projects" ? "projects" : section
+  const active =
+    pathname === "/projects"
+      ? "projects"
+      : pathname.startsWith("/blog")
+        ? "writing"
+        : section
   const dark = useIsDark()
+  // prerendered as Ctrl; a Mac shows ⌘ once hydrated
+  const mod =
+    useHydrated() && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl "
   const { scrollYProgress } = useScroll()
   // hidden at the very top, so an empty ring doesn't leave a dot
   const ringOpacity = useTransform(scrollYProgress, [0, 0.02], [0, 1])
@@ -148,9 +154,7 @@ export function Dock({ onCommand }: { onCommand: () => void }) {
             to={to}
             viewTransition
             onClick={id === "projects" ? undefined : jump(id)}
-            aria-current={
-              on ? (id === "projects" ? "page" : "location") : undefined
-            }
+            aria-current={on ? (home ? "location" : "page") : undefined}
             className={cn(
               "group relative flex h-9 items-center rounded-full px-2.5",
               item,

@@ -2,10 +2,11 @@ import { useEffect, useState } from "react"
 import { motion } from "motion/react"
 import { ArrowLeft, ArrowRight, Check, Link2 } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
+import { Meta } from "@/components/meta"
 import { ActionSwapIcon } from "@/components/motion/action-swap"
 import { posts, profile, type Post } from "@/lib/data"
 import { SPRING_LAYOUT } from "@/lib/ease"
-import { FOCUS_RING, formatMonth, scrollToId } from "@/lib/ui"
+import { FOCUS_RING, absolute, formatMonth, person, scrollToId } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
 const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date))
@@ -51,67 +52,47 @@ function useActiveHeading(ids: string[]) {
   return active
 }
 
-/**
- * What search engines and link previews read: title, description, canonical
- * URL, Open Graph and Twitter cards, and BlogPosting structured data. React 19
- * hoists <title>, <meta> and <link> into <head>. The description already
- * exists in index.html, so it's rewritten in place (and put back on leaving)
- * rather than added a second time.
- */
+/** The post's head: BlogPosting and breadcrumb data, and a Markdown copy for agents. */
 function PostMeta({ post }: { post: Post }) {
-  const url = `${profile.url}/blog/${post.slug}`
-  const image = post.image && new URL(post.image, profile.url).href
-  const title = `${post.title} — ${profile.name}`
-
-  useEffect(() => {
-    const tag = document.querySelector<HTMLMetaElement>(
-      'meta[name="description"]'
-    )
-    if (!tag) return
-    const before = tag.content
-    tag.content = post.description
-    return () => {
-      tag.content = before
-    }
-  }, [post.description])
-
-  const ld = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    url,
-    mainEntityOfPage: url,
-    image: image || undefined,
-    author: { "@type": "Person", name: profile.name, url: profile.url },
-  }
-
+  const url = absolute(`/blog/${post.slug}`)
   return (
     <>
-      <title>{title}</title>
-      <link rel="canonical" href={url} />
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={post.title} />
-      <meta property="og:description" content={post.description} />
-      <meta property="og:url" content={url} />
-      {image && <meta property="og:image" content={image} />}
-      <meta property="article:published_time" content={post.date} />
-      <meta property="article:author" content={profile.name} />
-      <meta
-        name="twitter:card"
-        content={image ? "summary_large_image" : "summary"}
-      />
-      <meta name="twitter:title" content={post.title} />
-      <meta name="twitter:description" content={post.description} />
-      {image && <meta name="twitter:image" content={image} />}
-      <script
-        type="application/ld+json"
-        // "<" escaped, so no string in a post can close the script tag early
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(ld).replace(/</g, "\\u003c"),
+      <Meta
+        title={`${post.title} — ${profile.name}`}
+        description={post.description}
+        path={`/blog/${post.slug}`}
+        image={post.image}
+        published={post.date}
+        ld={{
+          "@graph": [
+            {
+              "@type": "BlogPosting",
+              headline: post.title,
+              description: post.description,
+              datePublished: post.date,
+              dateModified: post.date,
+              url,
+              mainEntityOfPage: url,
+              image: post.image && absolute(post.image),
+              author: person,
+              publisher: person,
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { name: "Home", item: absolute("/") },
+                { name: "Blog", item: absolute("/blog") },
+                { name: post.title, item: url },
+              ].map((crumb, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                ...crumb,
+              })),
+            },
+          ],
         }}
       />
+      <link rel="alternate" type="text/markdown" href={`${url}.md`} />
     </>
   )
 }
@@ -154,12 +135,12 @@ export default function PostPage() {
       <PostMeta post={post} />
 
       <div className="flex items-center justify-between gap-3">
-        <Link to="/#writing" viewTransition className={pill}>
+        <Link to="/blog" viewTransition className={pill}>
           <ArrowLeft
             aria-hidden
             className="size-3.5 transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
           />
-          Writing
+          Blog
         </Link>
         <button type="button" onClick={copy} className={pill}>
           <ActionSwapIcon
@@ -189,7 +170,7 @@ export default function PostPage() {
           </p>
           <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
             <img
-              src={profile.portrait}
+              src={profile.avatar}
               alt=""
               className="size-6 rounded-full object-cover"
             />
@@ -212,6 +193,7 @@ export default function PostPage() {
             <img
               src={post.image}
               alt={post.title}
+              fetchPriority="high"
               style={
                 {
                   viewTransitionName: `cover-${post.slug}`,
@@ -366,7 +348,7 @@ export default function PostPage() {
       {/* the sign-off: who wrote it, and the way to reach them */}
       <div className="bg-card/50 mt-12 flex items-center gap-3 rounded-2xl p-3 pr-4">
         <img
-          src={profile.portrait}
+          src={profile.avatar}
           alt=""
           className="size-10 rounded-xl object-cover"
         />

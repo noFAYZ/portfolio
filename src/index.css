@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/albert-sans";
-@import "@fontsource-variable/newsreader";
-@import "@fontsource-variable/newsreader/opsz-italic.css";
+/* the serif is only ever italic; the plain wght axis is under half the opsz file */
+@import "@fontsource-variable/newsreader/wght-italic.css";
 
 /*
  * zunoUI tokens. Dark is the default; html[data-theme="light"] flips the same

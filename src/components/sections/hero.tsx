@@ -29,9 +29,11 @@ import { useIsDark } from "@/lib/theme"
 import { FOCUS_RING, scrollToId } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
+// No fade: the hero is the largest paint, and LCP doesn't count anything at
+// opacity 0 — so it paints with the prerendered HTML and focuses in on hydrate.
 const enter = (delay: number) => ({
-  initial: { opacity: 0, y: 8, filter: "blur(6px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  initial: { y: 8, filter: "blur(6px)" },
+  animate: { y: 0, filter: "blur(0px)" },
   transition: { duration: 0.5, ease: EASE_OUT, delay },
 })
 
@@ -70,7 +72,7 @@ export function Hero() {
               className="relative shrink-0 cursor-grab touch-none active:cursor-grabbing"
             >
               <img
-                src={profile.portrait}
+                src={profile.avatar}
                 alt=""
                 draggable={false}
                 className="size-11 rounded-[13px] object-cover shadow-xl"
@@ -99,8 +101,8 @@ export function Hero() {
             {words.map((word, i) => (
               <Fragment key={i}>
                 <motion.span
-                  initial={{ opacity: 0, y: "0.4em", filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  initial={{ y: "0.4em", filter: "blur(8px)" }}
+                  animate={{ y: 0, filter: "blur(0px)" }}
                   transition={{
                     duration: 0.5,
                     ease: EASE_OUT,
@@ -539,7 +541,7 @@ function AppChip({ project }: { project: Project }) {
             )}
           >
             <img
-              src={dark ? shot.dark : (shot.light ?? shot.dark)}
+              {...(dark ? shot.dark : (shot.light ?? shot.dark))}
               alt=""
               className="block w-full rounded-xl"
             />

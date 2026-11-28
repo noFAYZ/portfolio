@@ -10,7 +10,7 @@ const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date))
 
 export function Writing() {
   return (
-    <Section id="writing">
+    <Section id="writing" link={{ label: "All posts", to: "/blog" }}>
       <ul className="flex flex-col gap-2">
         {sorted.map((post) => (
           <li key={post.slug}>
@@ -28,7 +28,7 @@ export function Writing() {
  * ink, as on the project cards. A post written here opens with its cover
  * morphing into the page's header image.
  */
-function PostCard({ post }: { post: Post }) {
+export function PostCard({ post }: { post: Post }) {
   // only the clicked card carries the morph name into the transition
   const [morph, setMorph] = useState(false)
   const external = !!post.url
@@ -70,7 +70,7 @@ function PostCard({ post }: { post: Post }) {
 
       <span className="min-w-0 flex-1 py-1">
         <span className="text-muted-foreground block text-[12px] tabular-nums">
-          {formatMonth(post.date)}
+          <time dateTime={post.date}>{formatMonth(post.date)}</time>
           {post.readingTime && ` · ${post.readingTime} read`}
         </span>
         <span className="mt-1 line-clamp-2 block text-[15px] leading-snug font-medium text-pretty">

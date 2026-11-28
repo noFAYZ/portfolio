@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from "motion/react"
 import { useSearchParams } from "react-router"
+import { Meta } from "@/components/meta"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { ProjectCard } from "@/components/project-card"
 import { kinds, profile, showcase, type Kind } from "@/lib/data"
 import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease"
-import { FOCUS_RING } from "@/lib/ui"
+import { FOCUS_RING, useHydrated } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -16,7 +17,9 @@ const used = (Object.keys(kinds) as Kind[]).filter((k) =>
 export default function Projects() {
   const [params, setParams] = useSearchParams()
   const param = params.get("kind") as Kind | null
-  const kind = param && used.includes(param) ? param : null
+  // the page is prerendered unfiltered; a ?kind= link filters once hydrated
+  const hydrated = useHydrated()
+  const kind = hydrated && param && used.includes(param) ? param : null
   const list = kind ? showcase.filter((p) => p.kind === kind) : showcase
 
   const tabs = [
@@ -30,7 +33,11 @@ export default function Projects() {
 
   return (
     <main className="pt-28 sm:pt-36">
-      <title>{`Projects — ${profile.name}`}</title>
+      <Meta
+        title={`Projects — ${profile.name}`}
+        description={`Desktop, mobile and web apps designed, built and shipped by ${profile.name}: ${showcase.map((p) => p.title).join(", ")} and more.`}
+        path="/projects"
+      />
       <ScrollReveal y={10} blur={6}>
         <h1 className="text-[clamp(1.75rem,4.4vw,2.5rem)] leading-none font-medium tracking-[-0.035em]">
           Projects
@@ -103,7 +110,7 @@ export default function Projects() {
                 delay: 0.08 + i * 0.06,
               }}
             >
-              <ProjectCard project={project} />
+              <ProjectCard project={project} priority={i === 0} />
             </motion.div>
           ))}
         </AnimatePresence>

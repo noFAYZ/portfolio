@@ -19,8 +19,12 @@ export function Work() {
   return (
     <Section id="work" link={{ label: "All projects", to: "/projects" }} wide>
       <div className="grid gap-3 sm:grid-cols-2">
-        {showcase.map((project) => (
-          <ProjectCard key={project.title} project={project} />
+        {showcase.map((project, i) => (
+          <ProjectCard
+            key={project.title}
+            project={project}
+            priority={i === 0}
+          />
         ))}
       </div>
       <div className="mt-3">

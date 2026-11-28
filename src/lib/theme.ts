@@ -1,27 +1,31 @@
 import { useSyncExternalStore } from "react"
 
 // <html data-theme> is the source of truth — index.html sets it before first
-// paint, so there is no provider and no flash.
+// paint, so there is no provider and no flash. Read lazily: this module also
+// runs in the prerender, where there is no document.
 const KEY = "portfolio-theme"
-const root = document.documentElement
-const isDark = () => root.dataset.theme !== "light"
+const root = () => document.documentElement
+const isDark = () => root().dataset.theme !== "light"
 
 function apply(dark: boolean) {
-  root.dataset.theme = dark ? "dark" : "light"
+  root().dataset.theme = dark ? "dark" : "light"
 }
 
 // Another tab switched: follow it, or the two tabs disagree until a reload.
-window.addEventListener("storage", (e) => {
-  if (e.key === KEY && e.newValue) apply(e.newValue === "dark")
-})
+if (typeof window !== "undefined")
+  window.addEventListener("storage", (e) => {
+    if (e.key === KEY && e.newValue) apply(e.newValue === "dark")
+  })
 
 const subscribe = (onChange: () => void) => {
   const observer = new MutationObserver(onChange)
-  observer.observe(root, { attributeFilter: ["data-theme"] })
+  observer.observe(root(), { attributeFilter: ["data-theme"] })
   return () => observer.disconnect()
 }
 
-export const useIsDark = () => useSyncExternalStore(subscribe, isDark)
+// prerendered dark (the default); a light visitor's page re-renders as it hydrates
+export const useIsDark = () =>
+  useSyncExternalStore(subscribe, isDark, () => true)
 
 function persist(dark: boolean) {
   apply(dark)
@@ -41,7 +45,7 @@ export function toggleTheme(x = innerWidth / 2, y = innerHeight) {
   )
     return persist(dark)
 
-  root.classList.add("theme-vt")
+  root().classList.add("theme-vt")
   const transition = document.startViewTransition(() => persist(dark))
   transition.ready
     .then(() => {
@@ -49,7 +53,7 @@ export function toggleTheme(x = innerWidth / 2, y = innerHeight) {
         Math.max(x, innerWidth - x),
         Math.max(y, innerHeight - y)
       )
-      root.animate(
+      root().animate(
         {
           clipPath: [
             `circle(0px at ${x}px ${y}px)`,
@@ -64,5 +68,5 @@ export function toggleTheme(x = innerWidth / 2, y = innerHeight) {
       )
     })
     .catch(() => {})
-  transition.finished.finally(() => root.classList.remove("theme-vt"))
+  transition.finished.finally(() => root().classList.remove("theme-vt"))
 }

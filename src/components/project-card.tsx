@@ -20,7 +20,14 @@ const compact = new Intl.NumberFormat("en", { notation: "compact" })
 const kindIcon = { desktop: Monitor, mobile: Smartphone, web: Globe }
 
 /** A showcase project (one with `shots`) — on the home page and /projects. */
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  priority,
+}: {
+  project: Project
+  /** the first card: its screenshots are the page's largest paint (LCP) */
+  priority?: boolean
+}) {
   const stars = useStars(project.repoUrl, project.stars)
   // only the clicked card carries the morph name into the case study's cover
   const [morph, setMorph] = useState(false)
@@ -59,6 +66,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <Stage
         project={project}
         morph={morph ? `cover-${caseStudy}` : undefined}
+        priority={priority}
       />
 
       <div className="flex items-center gap-3 px-3 pt-4 pb-2.5">
@@ -154,19 +162,32 @@ export function ProjectCard({ project }: { project: Project }) {
  * drifts with the cursor, the nearer layer further, while a tint follows the
  * pointer across the panel.
  */
-function Stage({ project, morph }: { project: Project; morph?: string }) {
+function Stage({
+  project,
+  morph,
+  priority,
+}: {
+  project: Project
+  morph?: string
+  priority?: boolean
+}) {
   const dark = useIsDark()
   const reduce = useReducedMotion()
   const mx = useSpring(0, SPRING_MOUSE)
   const my = useSpring(0, SPRING_MOUSE)
   const [main, second, third] = project.shots!
 
+  // eager, not lazy: the cards sit in the first screen and are its largest paint
+  const props = (s: Shot) => ({
+    ...(dark ? s.dark : (s.light ?? s.dark)),
+    alt: "",
+    fetchPriority: priority ? ("high" as const) : undefined,
+  })
+
   // the front screenshot can morph into the case study's cover
   const front = (className: string) => (
     <img
-      src={dark ? main.dark : (main.light ?? main.dark)}
-      alt=""
-      decoding="async"
+      {...props(main)}
       style={
         morph
           ? ({
@@ -179,13 +200,7 @@ function Stage({ project, morph }: { project: Project; morph?: string }) {
     />
   )
   const img = (s: Shot, className: string) => (
-    <img
-      src={dark ? s.dark : (s.light ?? s.dark)}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      className={cn(shot, className)}
-    />
+    <img {...props(s)} className={cn(shot, className)} />
   )
 
   return (
