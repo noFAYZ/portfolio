@@ -186,7 +186,9 @@ function Stage({
         ? "(min-width: 640px) 140px, 35vw"
         : "(min-width: 640px) 500px, 100vw",
     alt: "",
+    // the first card is the largest paint; the rest wait (below the fold on a phone)
     fetchPriority: priority ? ("high" as const) : undefined,
+    loading: priority ? undefined : ("lazy" as const),
   })
 
   // the front screenshot can morph into the case study's cover

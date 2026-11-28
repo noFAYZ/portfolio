@@ -1,7 +1,19 @@
 @import "tailwindcss";
 @import "@fontsource-variable/albert-sans";
-/* the serif is only ever italic; the plain wght axis is under half the opsz file */
-@import "@fontsource-variable/newsreader/wght-italic.css";
+
+/*
+ * The serif is only ever a few italic words at weight 400, so it's that one
+ * style cut to Latin and Latin-1 (fonts/newsreader-italic-400.woff2, 20 KB, from
+ * @fontsource-variable/newsreader's latin italic) — not the 64 KB variable font.
+ * Characters outside it fall back to Georgia.
+ */
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/newsreader-italic-400.woff2") format("woff2");
+}
 
 /*
  * zunoUI tokens. Dark is the default; html[data-theme="light"] flips the same
@@ -12,7 +24,7 @@
 @theme {
   --font-sans: "Albert Sans Variable", ui-sans-serif, system-ui, sans-serif;
   /* the italic accent in headlines, and long-form reading */
-  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
   /* EASE_OUT from lib/ease.ts — Tailwind's stock ease-out is too soft */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 

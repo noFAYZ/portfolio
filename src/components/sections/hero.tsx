@@ -476,9 +476,11 @@ function Platform({ delay }: { delay: number }) {
         <motion.span
           key={word}
           layout="position"
-          initial={{ opacity: 0, y: "80%", filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: "-80%", filter: "blur(6px)" }}
+          // no fade: it slides wholly out of the pill's clip, so no frame
+          // holds faint text (an audit caught one mid-swap as low contrast)
+          initial={{ y: "100%", filter: "blur(6px)" }}
+          animate={{ y: 0, filter: "blur(0px)" }}
+          exit={{ y: "-100%", filter: "blur(6px)" }}
           transition={{ duration: 0.35, ease: EASE_OUT }}
           className="inline-block"
         >

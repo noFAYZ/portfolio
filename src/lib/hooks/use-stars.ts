@@ -57,11 +57,16 @@ export function useStars(repoUrl?: string, fallback?: number) {
     if (hit) setStars(hit.n)
     if (hit && Date.now() - hit.at < STARS_TTL) return
     let active = true
-    fetchStars(repo).then((n) => {
-      if (active && n !== null) setStars(n)
-    })
+    // after load: a third-party round trip shouldn't compete with the first paint
+    const run = () =>
+      fetchStars(repo).then((n) => {
+        if (active && n !== null) setStars(n)
+      })
+    if (document.readyState === "complete") run()
+    else addEventListener("load", run, { once: true })
     return () => {
       active = false
+      removeEventListener("load", run)
     }
   }, [repo])
 
